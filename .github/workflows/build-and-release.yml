@@ -1,0 +1,76 @@
+name: Build and Release Buildroot Assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      config:
+        description: 'Buildroot config to use'
+        required: true
+        default: 'vkmark-arm64.config'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 600
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bash bc binutils bison \
+            bzip2 cpio diffutils file findutils g++ gcc git gzip libncurses5-dev \
+            libssl-dev make patch perl python3 rsync sed tar unzip wget
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: buildroot/dl
+          key: buildroot-dl-${{ hashFiles('configs/*.config') }}
+          restore-keys: |
+            buildroot-dl-
+
+      - name: Build
+        run: |
+          ./scripts/build.sh ${{ github.event.inputs.config || 'vkmark-arm64.config' }}
+
+      - name: Package assets
+        run: |
+          CONFIG_NAME=${{ github.event.inputs.config || 'vkmark-arm64.config' }}
+          STABLE_NAME="buildroot-assets-${CONFIG_NAME%.config}.tar.gz"
+          ./scripts/package-assets.sh "$STABLE_NAME"
+
+      - name: Get Package Name
+        id: package_info
+        run: |
+          PACKAGE_PATH=$(ls release_assets/*.tar.gz | head -n 1)
+          echo "path=$PACKAGE_PATH" >> $GITHUB_OUTPUT
+          echo "name=$(basename $PACKAGE_PATH)" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            ${{ steps.package_info.outputs.path }}
+            artifacts/*.config
+            artifacts/buildroot-version.txt
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+
+      - name: Upload Artifacts (Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildroot-assets
+          path: artifacts/
