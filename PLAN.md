@@ -71,10 +71,10 @@ buildroot-asset.git/
 
 | Step | Task                               | Status | Details                                                       |
 |------|------------------------------------|--------|---------------------------------------------------------------|
-| 1    | Add `.gitignore`                   | ⬜     | Ignore `artifacts/`, `buildroot/output/`, build intermediates |
+| 1    | Add `.gitignore`                   | ✅     | Ignore `artifacts/`, `buildroot/output/`, build intermediates |
 | 2    | Add Buildroot submodule            | ✅     | `git submodule add` the official buildroot repo               |
 | 3    | Create `configs/`                  | ✅     | Add at least one defconfig to build                           |
-| 4    | Create `scripts/build.sh`          | ⬜     | Main build logic with cleanup                                 |
+| 4    | Create `scripts/build.sh`          | ✅     | Main build logic with cleanup                                 |
 | 5    | Create `scripts/package-assets.sh` | ⬜     | Package images + metadata                                     |
 | 6    | Create GitHub Actions workflow     | ⬜     | Automate build & release on tags                              |
 | 7    | Update `README.md`                 | ⬜     | Document usage, rebuilding instructions                       |

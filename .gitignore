@@ -1,0 +1,11 @@
+# Build outputs
+artifacts/
+output/
+
+# Buildroot submodule build intermediates (if not using O=)
+buildroot/output/
+buildroot/dl/
+buildroot/.config*
+
+# OS-specific
+.DS_Store
