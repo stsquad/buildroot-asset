@@ -20,6 +20,9 @@ jobs:
     permissions:
       contents: write
 
+    env:
+      CONFIG_NAME: ${{ github.event.inputs.config || 'vkmark-arm64.config' }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -42,13 +45,21 @@ jobs:
           restore-keys: |
             buildroot-dl-
 
+      - name: Cache Buildroot build output
+        uses: actions/cache@v6
+        with:
+          path: output
+          key: buildroot-build-${{ env.CONFIG_NAME }}-${{ github.sha }}
+          restore-keys: |
+            buildroot-build-${{ env.CONFIG_NAME }}-
+            buildroot-build-
+
       - name: Build
         run: |
-          ./scripts/build.sh ${{ github.event.inputs.config || 'vkmark-arm64.config' }}
+          ./scripts/build.sh ${{ env.CONFIG_NAME }}
 
       - name: Package assets
         run: |
-          CONFIG_NAME=${{ github.event.inputs.config || 'vkmark-arm64.config' }}
           STABLE_NAME="buildroot-assets-${CONFIG_NAME%.config}.tar.gz"
           ./scripts/package-assets.sh "$STABLE_NAME"
 
